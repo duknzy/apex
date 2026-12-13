@@ -178,7 +178,17 @@ function ApexPaceApp() {
       }
     } catch (err) {
       console.error('Auth action error:', err);
-      setAuthError('Googleログインがキャンセルされたか、完了できませんでした。');
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code)
+          : '';
+      if (code === 'auth/unauthorized-domain') {
+        setAuthError(
+          'この公開ドメインでは Google ログインを利用できません。学習データはこの端末に保存されます。'
+        );
+      } else {
+        setAuthError('Googleログインがキャンセルされたか、完了できませんでした。');
+      }
     } finally {
       setAuthBusy(false);
     }
