@@ -1,0 +1,283 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+        'uid',
+        'displayName',
+        'dailyGoalMinutes',
+        'preferredCircuit',
+        'preferredCompound',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid',
+        'displayName',
+        'dailyGoalMinutes',
+        'preferredCircuit',
+        'preferredCompound',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.uid is string &&
+      data.uid == request.auth.uid &&
+      isValidId(data.uid) &&
+      data.displayName is string &&
+      data.displayName.size() >= 1 &&
+      data.displayName.size() <= 80 &&
+      data.dailyGoalMinutes is number &&
+      data.dailyGoalMinutes >= 15 &&
+      data.dailyGoalMinutes <= 720 &&
+      data.preferredCircuit is string &&
+      data.preferredCircuit.size() <= 20 &&
+      data.preferredCircuit in ['suzuka', 'monaco', 'monza', 'silverstone'] &&
+      data.preferredCompound is string &&
+      data.preferredCompound.size() <= 20 &&
+      data.preferredCompound in ['soft', 'medium', 'hard', 'custom'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidStudySession(data) {
+      return data.keys().hasAll([
+        'ownerId',
+        'subject',
+        'memo',
+        'circuit',
+        'compound',
+        'durationMinutes',
+        'laps',
+        'distanceKm',
+        'rating',
+        'status',
+        'startedAtIso',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId',
+        'subject',
+        'memo',
+        'circuit',
+        'compound',
+        'durationMinutes',
+        'laps',
+        'distanceKm',
+        'rating',
+        'status',
+        'startedAtIso',
+        'createdAt'
+      ]) &&
+      data.ownerId is string &&
+      data.ownerId == request.auth.uid &&
+      isValidId(data.ownerId) &&
+      data.subject is string &&
+      data.subject.size() >= 1 &&
+      data.subject.size() <= 40 &&
+      data.memo is string &&
+      data.memo.size() <= 200 &&
+      data.circuit is string &&
+      data.circuit.size() <= 20 &&
+      data.circuit in ['suzuka', 'monaco', 'monza', 'silverstone'] &&
+      data.compound is string &&
+      data.compound.size() <= 20 &&
+      data.compound in ['soft', 'medium', 'hard', 'custom'] &&
+      data.durationMinutes is number &&
+      data.durationMinutes >= 1 &&
+      data.durationMinutes <= 600 &&
+      data.laps is number &&
+      data.laps >= 0 &&
+      data.laps <= 500 &&
+      data.distanceKm is number &&
+      data.distanceKm >= 0 &&
+      data.distanceKm <= 3000 &&
+      data.rating is number &&
+      data.rating >= 1 &&
+      data.rating <= 5 &&
+      data.status is string &&
+      data.status.size() <= 20 &&
+      data.status in ['completed', 'aborted'] &&
+      data.startedAtIso is string &&
+      data.startedAtIso.size() >= 10 &&
+      data.startedAtIso.size() <= 40 &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidStudyGoal(data) {
+      return data.keys().hasAll([
+        'ownerId',
+        'title',
+        'subject',
+        'targetMinutes',
+        'completedMinutes',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId',
+        'title',
+        'subject',
+        'targetMinutes',
+        'completedMinutes',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.ownerId is string &&
+      data.ownerId == request.auth.uid &&
+      isValidId(data.ownerId) &&
+      data.title is string &&
+      data.title.size() >= 1 &&
+      data.title.size() <= 80 &&
+      data.subject is string &&
+      data.subject.size() >= 1 &&
+      data.subject.size() <= 40 &&
+      data.targetMinutes is number &&
+      data.targetMinutes >= 30 &&
+      data.targetMinutes <= 60000 &&
+      data.completedMinutes is number &&
+      data.completedMinutes >= 0 &&
+      data.completedMinutes <= 60000 &&
+      data.status is string &&
+      data.status.size() <= 20 &&
+      data.status in ['active', 'completed'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isVerified() &&
+        isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == userId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() &&
+        isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'dailyGoalMinutes',
+          'preferredCircuit',
+          'preferredCompound',
+          'updatedAt'
+        ]);
+      allow delete: if isVerified() && isOwner(userId) && isValidId(userId);
+
+      match /sessions/{sessionId} {
+        allow get: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(sessionId) &&
+          existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId) &&
+          isValidId(userId) &&
+          resource.data.ownerId == request.auth.uid;
+        allow create: if isVerified() &&
+          isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(sessionId) &&
+          isValidStudySession(incoming()) &&
+          incoming().ownerId == userId &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isVerified() &&
+          isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(sessionId) &&
+          existing().ownerId == request.auth.uid &&
+          exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      match /goals/{goalId} {
+        allow get: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(goalId) &&
+          existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId) &&
+          isValidId(userId) &&
+          resource.data.ownerId == request.auth.uid;
+        allow create: if isVerified() &&
+          isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(goalId) &&
+          isValidStudyGoal(incoming()) &&
+          incoming().ownerId == userId &&
+          incoming().status == 'active' &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerified() &&
+          isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(goalId) &&
+          isValidStudyGoal(incoming()) &&
+          existing().ownerId == request.auth.uid &&
+          existing().status != 'completed' &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title',
+              'subject',
+              'targetMinutes',
+              'completedMinutes',
+              'updatedAt'
+            ]) ||
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'status',
+                'completedMinutes',
+                'updatedAt'
+              ]) &&
+              incoming().status == 'completed'
+            )
+          ) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if isVerified() &&
+          isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(goalId) &&
+          existing().ownerId == request.auth.uid &&
+          exists(/databases/$(database)/documents/users/$(userId));
+      }
+    }
+  }
+}

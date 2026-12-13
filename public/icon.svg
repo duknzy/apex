@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#141926"/>
+      <stop offset="100%" stop-color="#090B10"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#FF1E1E"/>
+      <stop offset="100%" stop-color="#C80500"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="16" y="16" width="480" height="480" rx="98" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="4"/>
+
+  <!-- Subtle checkered apex strip at top-right -->
+  <g opacity="0.18" fill="#FFFFFF">
+    <rect x="348" y="64" width="20" height="20" rx="2"/>
+    <rect x="388" y="64" width="20" height="20" rx="2"/>
+    <rect x="368" y="84" width="20" height="20" rx="2"/>
+    <rect x="408" y="84" width="20" height="20" rx="2"/>
+  </g>
+
+  <!-- Stylized Racing Apex Track Curve -->
+  <path d="M96 364 C132 232, 224 148, 412 148" fill="none" stroke="#1E2534" stroke-width="58" stroke-linecap="round"/>
+  <path d="M96 364 C132 232, 224 148, 412 148" fill="none" stroke="url(#red)" stroke-width="34" stroke-linecap="round"/>
+  <!-- White apex racing line highlight -->
+  <path d="M126 364 C162 254, 240 184, 412 184" fill="none" stroke="#F8FAFC" stroke-width="10" stroke-linecap="round" opacity="0.92"/>
+
+  <!-- Bold APEX PACE Monogram Speed Bars -->
+  <g transform="translate(0, 12)">
+    <path d="M214 344 L268 232 L308 232 L348 344 L310 344 L301 317 L256 317 L244 344 Z M267 288 L292 288 L281 255 Z" fill="#F8FAFC"/>
+    <rect x="358" y="256" width="54" height="16" rx="4" fill="#E10600"/>
+    <rect x="358" y="286" width="42" height="14" rx="4" fill="#38BDF8"/>
+    <rect x="358" y="314" width="30" height="14" rx="4" fill="#22C55E"/>
+  </g>
+
+  <!-- 5-Light Start Gantry Dots -->
+  <g transform="translate(104, 418)">
+    <circle cx="0" cy="0" r="9" fill="#E10600"/>
+    <circle cx="30" cy="0" r="9" fill="#E10600"/>
+    <circle cx="60" cy="0" r="9" fill="#E10600"/>
+    <circle cx="90" cy="0" r="9" fill="#E10600"/>
+    <circle cx="120" cy="0" r="9" fill="#E10600"/>
+  </g>
+</svg>

@@ -1,0 +1,217 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User focus preferences and daily target settings.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated user ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Driver display name."
+        },
+        "dailyGoalMinutes": {
+          "type": "number",
+          "description": "Daily focus target in minutes (15 to 720)."
+        },
+        "preferredCircuit": {
+          "type": "string",
+          "enum": ["suzuka", "monaco", "monza", "silverstone"],
+          "maxLength": 20,
+          "description": "Default F1 circuit."
+        },
+        "preferredCompound": {
+          "type": "string",
+          "enum": ["soft", "medium", "hard", "custom"],
+          "maxLength": 20,
+          "description": "Default tire compound focus preset."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "dailyGoalMinutes",
+        "preferredCircuit",
+        "preferredCompound",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudySession": {
+      "title": "StudySession",
+      "description": "Completed or logged F1 focus study stint record.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Study subject name."
+        },
+        "memo": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Task note or chapter memo."
+        },
+        "circuit": {
+          "type": "string",
+          "enum": ["suzuka", "monaco", "monza", "silverstone"],
+          "maxLength": 20,
+          "description": "Circuit driven during the session."
+        },
+        "compound": {
+          "type": "string",
+          "enum": ["soft", "medium", "hard", "custom"],
+          "maxLength": 20,
+          "description": "Tire compound preset used."
+        },
+        "durationMinutes": {
+          "type": "number",
+          "description": "Focused duration in minutes (1 to 600)."
+        },
+        "laps": {
+          "type": "number",
+          "description": "Completed laps during the stint (0 to 500)."
+        },
+        "distanceKm": {
+          "type": "number",
+          "description": "Simulated race distance in km (0 to 3000)."
+        },
+        "rating": {
+          "type": "number",
+          "description": "Self-evaluated focus rating (1 to 5)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["completed", "aborted"],
+          "maxLength": 20,
+          "description": "Terminal stint outcome."
+        },
+        "startedAtIso": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40,
+          "description": "ISO date-time string when the stint occurred."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "subject",
+        "memo",
+        "circuit",
+        "compound",
+        "durationMinutes",
+        "laps",
+        "distanceKm",
+        "rating",
+        "status",
+        "startedAtIso",
+        "createdAt"
+      ]
+    },
+    "StudyGoal": {
+      "title": "StudyGoal",
+      "description": "Season study objective tracked per subject.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Goal title."
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Matching study subject."
+        },
+        "targetMinutes": {
+          "type": "number",
+          "description": "Target minutes to achieve (30 to 60000)."
+        },
+        "completedMinutes": {
+          "type": "number",
+          "description": "Manual baseline minutes logged toward this goal (0 to 60000)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "completed"],
+          "maxLength": 20,
+          "description": "Goal status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "subject",
+        "targetMinutes",
+        "completedMinutes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private driver preferences and daily focus target."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/StudySession" },
+      "description": "Immutable study focus session records owned by the user."
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/StudyGoal" },
+      "description": "Subject-based season study goals owned by the user."
+    }
+  }
+}
